@@ -23,10 +23,10 @@
     </Setting>
     <Setting name="AlmaUsersAPIKey" value="" type="string">
       <Description>Input your Alma Users API Key (Read and Write access needed).</Description>
-    </Setting>	
+    </Setting>
     <Setting name="AlmaBibsAPIKey" value="" type="string">
       <Description>Input your Alma Bibs API Key (Read access needed).</Description>
-    </Setting>	
+    </Setting>
 	<Setting name="SRULookupUsername" value="" type="string">
       <Description>This is the username for your SRU Lookup.  Leave blank if you do not use a username and password.</Description>
     </Setting>
@@ -35,13 +35,13 @@
     </Setting>
 	<Setting name="EnableSendingBorrowingRequests" value="true" type="boolean">
       <Description>This setting determines if you want to enable sending Borrowing Requests to Alma.</Description>
-    </Setting>	
+    </Setting>
 	<Setting name="EnableSendingHoldRequests" value="true" type="boolean">
       <Description>This setting determines if you want to enable sending Hold Requests to Alma.</Description>
     </Setting>
     <Setting name="PreferElectronicOverPrintForHoldRequests" value="true" type="boolean">
       <Description>This setting determines if you want to use electronic items for Hold request fulfillment before using physical print items.</Description>
-    </Setting>		
+    </Setting>
     <Setting name="ItemSearchQueue" value="Alma RS Test" type="string">
       <Description>The queue the Addon will monitor to process new Borrowing requests.</Description>
     </Setting>
@@ -65,10 +65,10 @@
     </Setting>
     <Setting name="ElectronicItemSuccessQueue" value="Alma Electronic Item Found Success" type="string">
       <Description>The queue a Transaction will be moved to if a local electronic item is found for the matching ISBN or OCLC Number.</Description>
-    </Setting>			
+    </Setting>
 	<Setting name="ILLiadFieldforElectronicItemURL" value="Location" type="string">
       <Description>The name of the Transaction field you would like to use to store the URL for the found owned Electronic item (if URL is available)</Description>
-    </Setting>	
+    </Setting>
 	<Setting name="FieldtoUseForUserNameFromUsersTable" value="UserName" type="string">
       <Description>The name of the field in the ILLiad Users Table you want to use for the username to send to Alma during an API call.</Description>
     </Setting>
@@ -77,10 +77,10 @@
     </Setting>
     <Setting name="MultiVolumeRewiewQueue" value="MultiVolume Review" type="string">
       <Description>This is the name of the ILLiad queue used to route transactions that are multivolume and need review.</Description>
-    </Setting>	
+    </Setting>
     <Setting name="PrimoPermalinkPrefix" value="" type="string">
       <Description>This is the Primo permalink prefix. To get the permalink prefix, please open an eBook, click the Permalink button, and then copy the permalink, including the word 'alma' at the end of the permalink URL. Please do not include the individual MMSID for this configuration value (example: https://glocat.geneseo.edu/permalink/01SUNY_GEN/1q0kkbr/alma).</Description>
-    </Setting>	
+    </Setting>
 	<Setting name="UltimateDebug" value="false" type="boolean">
       <Description>This setting determines if you want detailed notes containing the Alma API URL and XML message for placing a hold request in the ILLiad transaction notes.</Description>
     </Setting>

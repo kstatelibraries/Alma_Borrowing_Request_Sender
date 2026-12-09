@@ -11,7 +11,7 @@
 -- The Addon uses a file called error_routing.txt to route specific API numerical errors to specific ILLiad queues
 -- The Addon uses a file called sublibraries.txt to crosswalk between the ILLiad user NVTGC code (Example: ILL) and Alma Pickup Location code (Example: GENMN)
 -- The Addon uses a file called process_type_router.txt to route specific process_type values (like MISSING, or IN BINDERY, or RESERVES) to specific queues
--- The Addon uses a file called excluded_locations.txt to make specific shelving locations unavailable for Hold requests 
+-- The Addon uses a file called excluded_locations.txt to make specific shelving locations unavailable for Hold requests
 
 local Settings = {};
 Settings.AlmaBaseURL = GetSetting("AlmaBaseURL");
@@ -92,7 +92,7 @@ function ProcessItems()
 end
 
 function cleanup_field(title)
- 
+
 -- " = &quot;
 -- ' = &apos;
 -- < = &lt;
@@ -101,7 +101,7 @@ function cleanup_field(title)
 
 local cleaned_string = title;
 
-cleaned_string = cleaned_string:gsub('&', '&amp;'):gsub('"', '&quot;'):gsub("'", '&apos;'):gsub('<', '&lt;'):gsub('>', '&gt;'); 
+cleaned_string = cleaned_string:gsub('&', '&amp;'):gsub('"', '&quot;'):gsub("'", '&apos;'):gsub('<', '&lt;'):gsub('>', '&gt;');
 
 return cleaned_string;
 end
@@ -111,7 +111,7 @@ end
 -- https://devforum.roblox.com/t/base64-encoding-and-decoding-in-lua/1719860
 function to_base64(data)
     local b = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-    return ((data:gsub('.', function(x) 
+    return ((data:gsub('.', function(x)
         local r,b='',x:byte()
         for i=8,1,-1 do r=r..(b%2^i-b%2^(i-1)>0 and '1' or '0') end
         return r;
@@ -123,13 +123,13 @@ function to_base64(data)
     end)..({ '', '==', '=' })[#data%3+1])
 end
 
-function extract_isbn(isbn)		
+function extract_isbn(isbn)
 local currentTN_int = GetFieldValue("Transaction", "TransactionNumber");
 local transactionNumber = luanet.import_type("System.Convert").ToDouble(currentTN_int);
 local isbn = isbn;
 	isbn = isbn:gsub('-', '');
 	LogDebug("Attempting to extract ISBN from: " .. isbn);
-	
+
 	if string.find(isbn, '%d%d%d%d%d%d%d%d%d%d%d%d%d') then
 		local i = string.match(isbn, '%d%d%d%d%d%d%d%d%d%d%d%d%d');
 		LogDebug("Extracted ISBN: " .. i .. " from original ISBN: " .. isbn);
@@ -138,14 +138,14 @@ local isbn = isbn;
 			ExecuteCommand("AddNote",{transactionNumber, "Extracted ISBN: " .. i .. " from original ISBN: " .. isbn});
 			SetFieldValue("Transaction", "ISSN", new_ISBN);
 			SaveDataSource("Transaction");
-			return new_ISBN;		
+			return new_ISBN;
 		else
 			LogDebug("The Extracted ISBN: " .. i .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess.");
 			ExecuteCommand("AddNote",{transactionNumber, "The Extracted ISBN: " .. i .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess."});
 			return false
-		end	
+		end
 	end
-	
+
 	if string.find(isbn, '%d%d%d%d%d%d%d%d%d%d%d%d' .. "X") then
 		local j = string.match(isbn, '%d%d%d%d%d%d%d%d%d%d%d%d' .. "X");
 		LogDebug("Extracted ISBN: " .. j .. " from original ISBN: " .. isbn);
@@ -154,14 +154,14 @@ local isbn = isbn;
 			ExecuteCommand("AddNote",{transactionNumber, "Extracted ISBN: " .. j .. " from original ISBN: " .. isbn});
 			SetFieldValue("Transaction", "ISSN", new_ISBN);
 			SaveDataSource("Transaction");
-			return new_ISBN;		
+			return new_ISBN;
 		else
 			LogDebug("The Extracted ISBN: " .. j .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess.");
 			ExecuteCommand("AddNote",{transactionNumber, "The Extracted ISBN: " .. j .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess."});
 			return false
 		end
 	end
-	
+
 	if string.find(isbn, '%d%d%d%d%d%d%d%d%d%d%d%d' .. "x") then
 		local j = string.match(isbn, '%d%d%d%d%d%d%d%d%d%d%d%d' .. "x");
 		LogDebug("Extracted ISBN: " .. j .. " from original ISBN: " .. isbn);
@@ -170,30 +170,30 @@ local isbn = isbn;
 			ExecuteCommand("AddNote",{transactionNumber, "Extracted ISBN: " .. j .. " from original ISBN: " .. isbn});
 			SetFieldValue("Transaction", "ISSN", new_ISBN);
 			SaveDataSource("Transaction");
-			return new_ISBN;		
+			return new_ISBN;
 		else
 			LogDebug("The Extracted ISBN: " .. j .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess.");
 			ExecuteCommand("AddNote",{transactionNumber, "The Extracted ISBN: " .. j .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess."});
 			return false
 		end
 	end
-			
+
 	if string.find(isbn, '%d%d%d%d%d%d%d%d%d%d') then
 		local i = string.match(isbn, '%d%d%d%d%d%d%d%d%d%d');
-		LogDebug("Extracted ISBN: " .. i .. " from original ISBN: " .. isbn);	
+		LogDebug("Extracted ISBN: " .. i .. " from original ISBN: " .. isbn);
 		new_ISBN = i;
 		if validate_isbn(new_ISBN) then
 			ExecuteCommand("AddNote",{transactionNumber, "Extracted ISBN: " .. i .. " from original ISBN: " .. isbn});
 			SetFieldValue("Transaction", "ISSN", new_ISBN);
 			SaveDataSource("Transaction");
-			return new_ISBN;		
+			return new_ISBN;
 		else
 			LogDebug("The Extracted ISBN: " .. i .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess.");
 			ExecuteCommand("AddNote",{transactionNumber, "The Extracted ISBN: " .. i .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess."});
 			return false
 		end
 	end
-	
+
 	if string.find(isbn, '%d%d%d%d%d%d%d%d%d' .. "X") then
 		local j = string.match(isbn, '%d%d%d%d%d%d%d%d%d' .. "X");
 		LogDebug("Extracted ISBN: " .. j .. " from original ISBN: " .. isbn);
@@ -202,14 +202,14 @@ local isbn = isbn;
 			ExecuteCommand("AddNote",{transactionNumber, "Extracted ISBN: " .. j .. " from original ISBN: " .. isbn});
 			SetFieldValue("Transaction", "ISSN", new_ISBN);
 			SaveDataSource("Transaction");
-			return new_ISBN;		
+			return new_ISBN;
 		else
 			LogDebug("The Extracted ISBN: " .. j .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess.");
 			ExecuteCommand("AddNote",{transactionNumber, "The Extracted ISBN: " .. j .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess."});
 			return false
 		end
 	end
-	
+
 	if string.find(isbn, '%d%d%d%d%d%d%d%d%d' .. "x") then
 		local j = string.match(isbn, '%d%d%d%d%d%d%d%d%d' .. "x");
 		LogDebug("Extracted ISBN: " .. j .. " from original ISBN: " .. isbn);
@@ -218,7 +218,7 @@ local isbn = isbn;
 			ExecuteCommand("AddNote",{transactionNumber, "Extracted ISBN: " .. j .. " from original ISBN: " .. isbn});
 			SetFieldValue("Transaction", "ISSN", new_ISBN);
 			SaveDataSource("Transaction");
-			return new_ISBN;		
+			return new_ISBN;
 		else
 			LogDebug("The Extracted ISBN: " .. j .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess.");
 			ExecuteCommand("AddNote",{transactionNumber, "The Extracted ISBN: " .. j .. " from original ISBN: " .. isbn .. " is not a valid ISBN. Please try to manually fix the ISBN for the transaction and reprocess."});
@@ -242,28 +242,28 @@ local transactionNumber = luanet.import_type("System.Convert").ToDouble(currentT
 
 local is_13long = false;
 local is_10long = false;
- 
+
 isbn = isbn:gsub('-', '');
-    
+
 	-- check if 10 digits long
 	if isbn:match('^%d%d%d%d%d%d%d%d%d[%dX]$') then
 	LogDebug("ISBN Validator > The ISBN is 10 Digits long.");
       is_10long = true;
     end
-	
+
 	-- check if 13 digits long
 	if isbn:match('^%d%d%d%d%d%d%d%d%d%d%d%d[%dX]$') then
 	LogDebug("ISBN Validator > The ISBN is 13 Digits long.");
       is_13long = true;
     end
-	
+
 	if not is_10long and not is_13long then
 	LogDebug("ISBN Validator > The ISBN is not 10 Digits or 13 Digits long.");
 	ExecuteCommand("AddNote",{transactionNumber, "ISBN Validator > The ISBN is not 10 Digits or 13 Digits long."});
 	return false
 	end
-	
-	-- if 10 digits long, validate the number  
+
+	-- if 10 digits long, validate the number
 	-- Multiply each of the first 9 digits by a number in the descending sequence from 10 to 2, and sum the results. Divide the sum by 11. The remainder should be 0.
 	if is_10long and not is_13long then
 		local sum = 0;
@@ -272,28 +272,28 @@ isbn = isbn:gsub('-', '');
 			sum = sum + (11 - i) * (tonumber(isbn:sub(i, i)) or 10);
 			sum_string = sum_string .. tostring((11 - i) * (tonumber(isbn:sub(i, i)) or 10)) .. "+";
 		end
-		
+
 		local remainder = sum % 11;
-		
+
 		if remainder == 0 then
-		LogDebug("ISBN Validator > The 10ISBN sum is: " .. sum_string:sub(1, -2) .. "=" .. sum .. ". The remainder when " .. sum .. "/11 = " .. remainder);		
+		LogDebug("ISBN Validator > The 10ISBN sum is: " .. sum_string:sub(1, -2) .. "=" .. sum .. ". The remainder when " .. sum .. "/11 = " .. remainder);
 		LogDebug("ISBN Validator > The 10 digit ISBN: " .. isbn .. " is Valid.");
 		return true
 		end
 		if remainder ~= 0 then
-		LogDebug("ISBN Validator > The 10ISBN sum is: " .. sum_string:sub(1, -2) .. "=" .. sum .. ". The remainder when " .. sum .. "/11 = " .. remainder);		
+		LogDebug("ISBN Validator > The 10ISBN sum is: " .. sum_string:sub(1, -2) .. "=" .. sum .. ". The remainder when " .. sum .. "/11 = " .. remainder);
 		LogDebug("ISBN Validator > The 10 digit ISBN: " .. isbn .. " is Not Valid.");
 		ExecuteCommand("AddNote",{transactionNumber, "ISBN Validator > The 10 digit ISBN: " .. isbn .. " is Not Valid."});
 		return false
-		end	
+		end
 	end
-	
+
 	-- if 13 digits long, validate the number
 	if is_13long then
-	
+
 		--Multiply each of digits by 1 or 3, alternating as you move from left to right, and sum the results.
 		--Divide the sum by 10.  The remainder should be 0
-		
+
 		local aa = isbn:sub(1, 1);
 		local bb = isbn:sub(2, 2) * 3;
 		local cc = isbn:sub(3, 3);
@@ -307,16 +307,16 @@ isbn = isbn:gsub('-', '');
 		local kk = isbn:sub(11, 11);
 		local mm = isbn:sub(12, 12) * 3;
 		local lastdigit = isbn:sub(13, 13);
-		
+
 		if lastdigit == "x" or lastdigit == "X" then
 			lastdigit = 10;
 		end
-			
+
 		local sum = aa + bb + cc + dd + ee + ff + gg + hh + ii + jj + kk + mm + lastdigit;
 		local remainder = sum % 10;
-		
+
 		LogDebug("ISBN Validator > The 13ISBN sum is: " .. tostring(aa) .. "+" .. tostring(bb) .. "+" .. tostring(cc) .. "+" .. tostring(dd) .. "+" .. tostring(ee) .. "+" .. tostring(ff) .. "+" .. tostring(gg) .. "+" .. tostring(hh) .. "+" .. tostring(ii) .. "+" .. tostring(jj) .. "+" .. tostring(kk) .. "+" .. tostring(mm) .. "+" .. tostring(lastdigit) .. "=" .. tostring(sum) .. ". The remainder when " .. sum .. "/10 = " .. remainder);
-		
+
 		if remainder == 0 then
 			LogDebug("ISBN Validator > The 13 digit ISBN: " .. isbn .. " is valid!");
 			return true
@@ -325,14 +325,14 @@ isbn = isbn:gsub('-', '');
 			LogDebug("ISBN Validator > The 13 digit ISBN: " .. isbn .. " is NOT VALID!!");
 			ExecuteCommand("AddNote",{transactionNumber, "ISBN Validator > The 13 digit ISBN: " .. isbn .. " is NOT VALID!!"});
 			return false
-		end	
+		end
 	end
 end
 
 function statusChecker()
 	local currentTN_int = GetFieldValue("Transaction", "TransactionNumber");
 	local transactionNumber = luanet.import_type("System.Convert").ToDouble(currentTN_int);
-	
+
 	local connection = CreateManagedDatabaseConnection();
 	connection.QueryString = "SELECT TransactionStatus FROM Transactions WHERE TransactionNumber = '" .. transactionNumber .. "'";
 	connection:Connect();
@@ -354,7 +354,7 @@ function rerun_checker()
     local has_it_run = false;
 	local currentTN_int = GetFieldValue("Transaction", "TransactionNumber");
 	local transactionNumber = luanet.import_type("System.Convert").ToDouble(currentTN_int);
-	
+
 	local connection = CreateManagedDatabaseConnection();
 	connection.QueryString = "SELECT TransactionNumber FROM Notes WHERE TransactionNumber = '" .. transactionNumber .. "' AND NOTE = 'The ALMA BORROWING REQUEST SENDER Addon: " .. Settings.AddonWorkerName .. " ran on this transaction.'";
 	connection:Connect();
@@ -369,8 +369,8 @@ function rerun_checker()
 		if Settings.ItemFailHoldRequestQueue == "" and Settings.ItemFailQueue ~= "" then
 			ExecuteCommand("Route",{transactionNumber, Settings.ItemFailQueue});
 			ExecuteCommand("AddNote",{transactionNumber, "ERROR: The ALMA BORROWING REQUEST SENDER Addon: " .. Settings.AddonWorkerName .. " already ran on this transaction and it has been sitting in the " .. Settings.ItemSearchQueue .. " processing queue. The TN is being routed to " .. Settings.ItemFailQueue .. ". Please remove the note that says 'The ALMA BORROWING REQUEST SENDER Addon: " .. Settings.AddonWorkerName .. " ran on this transaction.' and re-route the TN to the " .. Settings.ItemSearchQueue .. " queue in order to reprocess the TN."});
-		end			
-		has_it_run = true;	
+		end
+		has_it_run = true;
 	end
 	LogDebug("rerun_checker > has_it_run equals: " .. tostring(has_it_run));
 	return has_it_run;
@@ -387,7 +387,7 @@ function usernote_appender()
 	connection:Connect();
 	local usernote = connection:ExecuteScalar();
 	connection:Disconnect();
-	
+
 	if usernote ~= nil then
 		return usernote;
 	else
@@ -405,7 +405,7 @@ function check_excluder_bypass()
 	connection:Connect();
 	local bypass = connection:ExecuteScalar();
 	connection:Disconnect();
-	
+
 	if bypass ~= nil then
 		ExecuteCommand("AddNote",{transactionNumber, "The check_excluder_bypass function found the note to bypass excluded locations or process types. Attempting to process transaction."});
 		LogDebug("check_excluder_bypass > The check_excluder_bypass function found the note to bypass excluded locations or process types. Attempting to process transaction.");
@@ -426,7 +426,7 @@ function check_print_override()
 	connection:Connect();
 	local bypass = connection:ExecuteScalar();
 	connection:Disconnect();
-	
+
 	if bypass ~= nil then
 		ExecuteCommand("AddNote",{transactionNumber, "The check_print_override function found the note to bypass electronic items and only select print items. Attempting to process transaction."});
 		LogDebug("check_print_override > The check_print_override function found the note to bypass electronic items and only select print items. Attempting to process transaction.");
@@ -447,7 +447,7 @@ function check_electronic_override()
 	connection:Connect();
 	local bypass = connection:ExecuteScalar();
 	connection:Disconnect();
-	
+
 	if bypass ~= nil then
 		ExecuteCommand("AddNote",{transactionNumber, "The check_electronic_override function found the note to bypass print items and only select electronic items. Attempting to process transaction."});
 		LogDebug("check_electronic_override > The check_electronic_override function found the note to bypass print items and only select electronic items. Attempting to process transaction.");
@@ -468,7 +468,7 @@ function check_allow_for_duplicate_requests_for_holds()
 	connection:Connect();
 	local bypass = connection:ExecuteScalar();
 	connection:Disconnect();
-	
+
 	if bypass ~= nil then
 		ExecuteCommand("AddNote",{transactionNumber, "The check_allow_for_duplicate_requests_for_holds function found the note to allow for duplicate hold requests of the same title. Attempting to process transaction."});
 		LogDebug("check_allow_for_duplicate_requests_for_holds > The check_allow_for_duplicate_requests_for_holds function found the note to allow for duplicate hold requests of the same title. Attempting to process transaction.");
@@ -489,7 +489,7 @@ function check_allow_for_duplicate_requests_for_loans()
 	connection:Connect();
 	local bypass = connection:ExecuteScalar();
 	connection:Disconnect();
-	
+
 	if bypass ~= nil then
 		ExecuteCommand("AddNote",{transactionNumber, "The check_allow_for_duplicate_requests_for_loans function found the note to allow for duplicate loan requests of the same title. Attempting to process transaction."});
 		LogDebug("check_allow_for_duplicate_requests_for_loans > The check_allow_for_duplicate_requests_for_loans function found the note to allow for duplicate loan requests of the same title. Attempting to process transaction.");
@@ -507,7 +507,7 @@ function myerrorhandler_retry( err )
 	local transactionNumber = luanet.import_type("System.Convert").ToDouble(currentTN_int);
 
    --LogDebug("ALMA BORROWING REQUEST SENDER build_request_retry ERROR");
-   
+
 	if err ~= nil then
 		LogDebug("myerrorhandler_retry > Raw error is: " .. tostring(err));
 		--if err.InnerException ~= nil then
@@ -520,13 +520,13 @@ function myerrorhandler_retry( err )
 		local errorCode = responseText:match('errorCode>(.-)<'):gsub('(.-)>', '');
 		local errorMessage = responseText:match('errorMessage>(.-)<'):gsub('(.-)>', '');
 		LogDebug("myerrorhandler_retry > Found ALMA errorCode: " .. errorCode .. ": " .. errorMessage);
-	
+
 		LogDebug("myerrorhandler_retry > There was an error executing the ALMA BORROWING REQUEST SENDER build_hold_request_sender_retry function.");
 		if errorCode == '401873' then
 		ExecuteCommand("AddNote",{transactionNumber, "Found ALMA Users API errorCode: 401873: Patron has duplicate Borrowing Request in Alma"});
 		ExecuteCommand("Route",{transactionNumber, Settings.ItemFailQueue});
 		else
-		
+
 		local error_routing_list = assert(io.open(AddonInfo.Directory .. "\\error_routing.txt", "r"));
 		local line_concatenator = "";
 		local first_split = "";
@@ -539,7 +539,7 @@ function myerrorhandler_retry( err )
 						first_split,second_split = line:match("(.+),(.+)");
 						Alma_error_code = first_split;
 						ILLiad_routing_queue = second_split;
-			
+
 						LogDebug("myerrorhandler_retry > The Alma error code for routing is: " .. Alma_error_code);
 						LogDebug("myerrorhandler_retry > The transaction with the Alma error is being routed to: " .. second_split);
 						ExecuteCommand("Route",{transactionNumber, second_split});
@@ -568,9 +568,9 @@ function get_single_description_from_notes()
 	connection:Connect();
 	local description = connection:ExecuteScalar();
 	connection:Disconnect();
-	
+
 	LogDebug("The Description value is: " .. description);
-	
+
 	if description ~= nil then
 		LogDebug("get_single_description_from_notes > The get_single_description_from_notes function found a note with a description value. Attempting to extract volume information.");
 		local description_value = string.match(description, "%[(.-)%]");
@@ -591,7 +591,7 @@ local transactionNumber_int = luanet.import_type("System.Convert").ToDouble(curr
 local ILLiad_Request_Type = GetFieldValue("Transaction", "RequestType");
 
 if Settings.EnableSendingHoldRequests == true then
--- Get the user's matching pickup location and pickup location institution by using the sublibraries.txt crosswalk file	
+-- Get the user's matching pickup location and pickup location institution by using the sublibraries.txt crosswalk file
 local pickup_location_full = GetNVTGC()
 local sublibraries = assert(io.open(AddonInfo.Directory .. "\\sublibraries.txt", "r"));
 local pickup_location_type = "";
@@ -625,7 +625,7 @@ local found_pickup_location_full = false;
 	pickup_location_library = "nothing";
 	ExecuteCommand("AddNote",{transactionNumber_int, "From Alma Borrowing Request Sender: The ILLiad NVTGC for the user on this TN was not found in the Addon's sublibraries.txt file.  Please update the sublibraries.txt file, reinstall the Addon, and try again."});
 	end
-	
+
 -- Assemble XML hold message to send to API
 
 local note_for_alma = "From ILLiad TN: " .. transactionNumber_int .. " for RequestType: " .. ILLiad_Request_Type;
@@ -650,17 +650,17 @@ end
 
 -- Assemble URL for connecting to Users API
 local alma_url = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=false&apikey=' .. Settings.AlmaUsersAPIKey;
-local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=false&apikey=YOUR_KEY'; 
+local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=false&apikey=YOUR_KEY';
 
 if check_allow_duplicate_requests_for_holds == true then
 local alma_url = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=true&apikey=' .. Settings.AlmaUsersAPIKey;
-local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=true&apikey=YOUR_KEY'; 
+local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=true&apikey=YOUR_KEY';
 end
 
 if Settings.UltimateDebug then
 	ExecuteCommand("AddNote",{transactionNumber_int, "UltimateDebug > Alma API URL for Hold Message: " .. alma_url_for_message});
 end
-	
+
 		LogDebug("build_hold_request_sender_retry > Hold Message prepared for sending: " .. hold_message);
 		LogDebug("build_hold_request_sender_retry > Alma URL prepared for connection: " .. alma_url_for_message);
 		LogDebug("build_hold_request_sender_retry > Creating web client for Alma HOLD message.");
@@ -669,7 +669,7 @@ end
        	webClient.Headers:Add("Content-Type", "application/xml; charset=UTF-8");
 		webClient.Headers:Add("accept", "application/xml; charset=UTF-8");
 		LogDebug("build_hold_request_sender_retry > Sending Hold Message to Alma Users API.");
-				
+
 		local responseString = webClient:UploadString(alma_url, hold_message);
 
 		if string.find(responseString, "<user_request>") then
@@ -677,10 +677,10 @@ end
 			ExecuteCommand("Route",{transactionNumber_int, Settings.ItemSuccessHoldRequestQueue});
 			ExecuteCommand("AddNote",{transactionNumber_int, "Alma API Response for HOLD received successfully"});
 			--ExecuteCommand("AddNote",{transactionNumber_int, "Alma API Successful Response: " .. responseString});
-			SaveDataSource("Transaction");	
+			SaveDataSource("Transaction");
 			return true;
 		end
-	end 	
+	end
 end -- end function
 
 
@@ -709,12 +709,12 @@ else
 			local responseString = webClient:DownloadString(bibs_url);
 			local item_count = 0;
 			if string.find(responseString, 'item link') ~= nil then
-			
+
 			local item_tag_count = 0;
 			for tags in string.gmatch(responseString, "<item link") do
 				item_tag_count = item_tag_count + 1;
 			end
-			
+
 			LogDebug("description_lookup > There were " .. tostring(item_tag_count) .. " <item link> tags found");
 
 			if item_tag_count == 1 then
@@ -723,16 +723,16 @@ else
 					LogDebug("description_lookup > The item is showing a description of [" .. description_value .. "]");
 					ExecuteCommand("AddNote",{transactionNumber_int, "ALMA BORROWING REQUEST SENDER: " .. Settings.AddonWorkerName .. ": Single Description Available: [" .. description_value .. "]"});
 					LogDebug("description_lookup > Attempting to resend Hold Request with new description tag data");
-					
+
 					local messageSent4 = false;
 					local response;
-					
+
 					messageSent4, response = pcall(build_hold_request_sender_retry);
-			
+
 						if (messageSent4 == false) then
 							LogDebug('description_lookup > There was an error in the Alma_API from the build_request function. Sending to Error Handler.');
-							return myerrorhandler_retry(response);		
-						else		
+							return myerrorhandler_retry(response);
+						else
 						end
 				end
 			end
@@ -754,7 +754,7 @@ function myerrorhandler2( err )
 	local transactionNumber = luanet.import_type("System.Convert").ToDouble(currentTN_int);
 
    --LogDebug("ALMA BORROWING REQUEST SENDER build_hold_request ERROR");
-   
+
 	if err ~= nil then
 		LogDebug("myerrorhandler2 > Raw error is: " .. tostring(err));
 		LogDebug('myerrorhandler2 > HTTP Error: ' .. err.InnerException.Message);
@@ -766,13 +766,13 @@ function myerrorhandler2( err )
 		local errorCode = responseText:match('errorCode>(.-)<'):gsub('(.-)>', '');
 		local errorMessage = responseText:match('errorMessage>(.-)<'):gsub('(.-)>', '');
 		LogDebug("myerrorhandler2 > Found ALMA errorCode from API for Borrowing Request: " .. errorCode .. ": " .. errorMessage);
-	
+
 		LogDebug("myerrorhandler2 > There was an error executing the ALMA BORROWING REQUEST SENDER build_request function.");
 		if errorCode == '401873' then
 		ExecuteCommand("AddNote",{transactionNumber, "Found ALMA Users API errorCode: 401873: Patron has duplicate Borrowing Request in Alma"});
 		ExecuteCommand("Route",{transactionNumber, Settings.ItemFailQueue});
 		else
-		
+
 		local error_routing_list = assert(io.open(AddonInfo.Directory .. "\\error_routing.txt", "r"));
 		local line_concatenator = "";
 		local first_split = "";
@@ -785,7 +785,7 @@ function myerrorhandler2( err )
 						first_split,second_split = line:match("(.+),(.+)");
 						Alma_error_code = first_split;
 						ILLiad_routing_queue = second_split;
-			
+
 						LogDebug("myerrorhandler2 > The Alma error code for routing is: " .. Alma_error_code);
 						LogDebug("myerrorhandler2 > The transaction with the Alma error is being routed to: " .. second_split);
 						ExecuteCommand("Route",{transactionNumber, second_split});
@@ -811,7 +811,7 @@ function myerrorhandler( err )
 	local transactionNumber = luanet.import_type("System.Convert").ToDouble(currentTN_int);
 
    --LogDebug("ALMA BORROWING REQUEST SENDER build_request ERROR");
-   
+
 	if err ~= nil then
 		LogDebug("myerrorhandler > Raw error is: " .. tostring(err));
 		--if err.InnerException ~= nil then
@@ -824,18 +824,18 @@ function myerrorhandler( err )
 		local errorCode = responseText:match('errorCode>(.-)<'):gsub('(.-)>', '');
 		local errorMessage = responseText:match('errorMessage>(.-)<'):gsub('(.-)>', '');
 		LogDebug("myerrorhandler > Found ALMA errorCode: " .. errorCode .. ": " .. errorMessage);
-	
+
 		LogDebug("myerrorhandler > There was an error executing the ALMA BORROWING REQUEST SENDER build_hold_request function.");
 		ExecuteCommand("AddNote",{transactionNumber, "Found ALMA Users HOLD Request API errorCode: " .. errorCode .. ": " .. errorMessage});
 		SaveDataSource("Transaction");
 		--ExecuteCommand("AddNote",{transactionNumber, responseText});
-						
+
 		if errorCode ~= nil then
-			
+
 			if errorCode == '401136' then
 			ExecuteCommand("Route",{transactionNumber, Settings.ItemFailHoldRequestQueue});
 			end
-		
+
 			if errorCode == '401122' then
 				LogDebug("Found error code 401122. Attempting to add description tag.");
 				if hold_send_rerun_count < 1 then
@@ -851,11 +851,11 @@ function myerrorhandler( err )
 					if description_lookup == false then
 						return true;
 					end
-				end			
+				end
 			end
-					
+
 			if errorCode ~= '401136' and errorCode ~= '401122' and errorCode ~= '4018992' then
-						
+
 			local error_routing_list = assert(io.open(AddonInfo.Directory .. "\\error_routing.txt", "r"));
 			local line_concatenator = "";
 			local first_split = "";
@@ -868,7 +868,7 @@ function myerrorhandler( err )
 							first_split,second_split = line:match("(.+),(.+)");
 							Alma_error_code = first_split;
 							ILLiad_routing_queue = second_split;
-				
+
 							LogDebug("myerrorhandler > The Alma error code for routing is: " .. Alma_error_code);
 							LogDebug("myerrorhandler > The transaction with the Alma error is being routed to: " .. second_split);
 							ExecuteCommand("Route",{transactionNumber, second_split});
@@ -876,23 +876,23 @@ function myerrorhandler( err )
 						end
 
 					end
-					
+
 					if myPIDchecker == true then
-						if string.find(line_concatenator, errorCode) == nil then					
+						if string.find(line_concatenator, errorCode) == nil then
 							local messageSent = false;
 							local response;
 							if Settings.EnableSendingBorrowingRequests == true then
 							messageSent, response = pcall(build_request);
-					
+
 								if (messageSent == false) then
 									LogDebug('There was an error in the Alma_API from the build_request function.  Sending to Error Handler.');
-									return myerrorhandler2(response);		
-								else		
+									return myerrorhandler2(response);
+								else
 								end
 							end
 							if Settings.EnableSendingBorrowingRequests == false then
 								ExecuteCommand("Route",{transactionNumber, Settings.ItemFailHoldRequestQueue});
-							end		
+							end
 						end
 					end
 					if myPIDchecker == false then
@@ -900,7 +900,7 @@ function myerrorhandler( err )
 					end
 				error_routing_list:close();
 				end
-			end			
+			end
 		end
 	end
 end
@@ -977,7 +977,7 @@ function HandleContextProcessing()
 	local real_isbn = GetFieldValue("Transaction", "ISSN");
 
 	if ProcessType == "Borrowing" then
-		if RequestType == "Loan" then	
+		if RequestType == "Loan" then
 			LogDebug("Sleeping for 1 second");
 			os.execute("sleep 1");
 			LogDebug("HandleContextProcessing > Attempting to reset global variables");
@@ -992,12 +992,12 @@ function HandleContextProcessing()
 				local allow_duplicate_checker_holds = check_allow_for_duplicate_requests_for_holds()
 				if allow_duplicate_checker_holds == true then
 					check_allow_duplicate_requests_for_holds = true;
-				end		
+				end
 				local allow_duplicate_checker_loans = check_allow_for_duplicate_requests_for_loans()
 				if allow_duplicate_checker_loans == true then
 					check_allow_duplicate_requests_for_loans = true;
 				end
-				
+
 				local pids = GetFieldValue("Transaction", Settings.ILLiadFieldToStorePIDs);
 				LogDebug('The PIDs value from ' .. Settings.ILLiadFieldToStorePIDs .. ' is: [' .. pids .. ']');
 
@@ -1011,26 +1011,26 @@ function HandleContextProcessing()
 					for i, single_pid in ipairs(pids_split_result) do
 						LogDebug("Found PID count number " .. i .. " with PID value: " .. single_pid);
 						x = x + 1;
-					end 
-								
+					end
+
 					local messageSent = false;
 					local response;
-					
-					for i, single_pid in ipairs(pids_split_result) do	
-					
+
+					for i, single_pid in ipairs(pids_split_result) do
+
 					send_pid_request = build_hold_request_sender_for_pid(i, #pids_split_result, single_pid)
-					
+
 					end
-				end	
-				
+				end
+
 				if pids == "" then
 					LogDebug("HandleContextProcessing > Leaving Note: " .. Settings.AddonWorkerName .. " ran on this transaction.");
 					ExecuteCommand("AddNote", {transactionNumber, "The ALMA BORROWING REQUEST SENDER Addon: " .. Settings.AddonWorkerName .. " ran on this transaction."});
-					
+
 					local good_isbn = validate_isbn(real_isbn);
 					LogDebug("Validate_ISBN function returned: " .. tostring(good_isbn));
 					local OCLCNumberField = GetFieldValue("Transaction", "ESPNumber");
-					
+
 					if good_isbn == true or OCLCNumberField ~= "" then
 						local messageSent, response = pcall(build_hold_request);
 						if not messageSent then
@@ -1042,7 +1042,7 @@ function HandleContextProcessing()
 					else
 						local fixed_isbn = extract_isbn(real_isbn);
 						LogDebug("Extract_ISBN returned: " .. tostring(fixed_isbn));
-						
+
 						if fixed_isbn ~= true and OCLCNumberField == "" then
 							LogDebug("The transaction does not have a valid ISBN and the OCLC Number field is blank");
 							ExecuteCommand("AddNote", {transactionNumber, "Alma Borrowing Request Sender > Unable to extract ISBN from [" .. real_isbn .. "] and the OCLC Number is blank"});
@@ -1058,14 +1058,14 @@ function HandleContextProcessing()
 						end
 					end
 				end
-	
-			if myPIDchecker == false then		
+
+			if myPIDchecker == false then
 				local list_of_failed_PIDs = table.concat(myFailedPIDs, ", ");
 				LogDebug("There was an issue sending Hold Request with PID(s): " .. list_of_failed_PIDs .. ".  Routing to failure queue: " .. Settings.ItemFailHoldRequestQueue);
 				ExecuteCommand("AddNote",{transactionNumber, "There was an issue sending Hold Request with PID(s): " .. list_of_failed_PIDs .. ".  Routing to failure queue: " .. Settings.ItemFailHoldRequestQueue .. ". Check Transaction Notes."});
 				local currentStatus = statusChecker()
 				LogDebug("Stage 1 Checker for list_of_failed_PIDs array > The values are [" .. list_of_failed_PIDs .. "]");
-				for i = #myFailedPIDs, 1, -1 do 
+				for i = #myFailedPIDs, 1, -1 do
 					table.remove(myFailedPIDs, i)
 				end
 				local list_of_failed_PIDs = table.concat(myFailedPIDs, ", ");
@@ -1075,7 +1075,7 @@ function HandleContextProcessing()
 				if currentStatus ~= Settings.ItemFailHoldRequestQueue then
 					ExecuteCommand("Route",{transactionNumber, Settings.ItemFailHoldRequestQueue});
 				end
-			end			
+			end
 		end
 	end
 end
@@ -1088,7 +1088,7 @@ function GetNVTGC()
 	local UserID = connection:ExecuteScalar();
 	connection:Disconnect();
 	return UserID;
-end	
+end
 
 function GetUserName()
     local UserNameField = Settings.FieldtoUseForUserNameFromUsersTable;
@@ -1110,7 +1110,7 @@ end
 
 function build_hold_request_sender_for_pid(i, x, single_pid)
     LogDebug("Initializing function build_hold_request_sender_for_pid for Borrowing Request");
-	
+
 	local user = GetUserName()
 
     LogDebug("build_hold_request_sender_for_pid > Attempting to send PID request: " .. i .. " of " .. x .. " using PID: " .. single_pid);
@@ -1149,7 +1149,7 @@ function build_hold_request_sender_for_pid(i, x, single_pid)
 		sublibraries:close();
 		if found_pickup_location_full == false then
 			pickup_location_library = "nothing";
-			ExecuteCommand("AddNote",{transactionNumber_int, "From Alma Borrowing Request Sender: The ILLiad NVTGC for the user on this TN was not found in the Addon's sublibraries.txt file.  Please update the sublibraries.txt file, reinstall the Addon, and try again."});	
+			ExecuteCommand("AddNote",{transactionNumber_int, "From Alma Borrowing Request Sender: The ILLiad NVTGC for the user on this TN was not found in the Addon's sublibraries.txt file.  Please update the sublibraries.txt file, reinstall the Addon, and try again."});
 			end
 		end
 
@@ -1162,7 +1162,7 @@ function build_hold_request_sender_for_pid(i, x, single_pid)
         end
 
         local alma_url = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&item_pid=' .. single_pid .. '&allow_same_request=false&apikey=' .. Settings.AlmaUsersAPIKey;
-		local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&item_pid=' .. single_pid .. '&allow_same_request=false&apikey=YOUR_KEY'; 
+		local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&item_pid=' .. single_pid .. '&allow_same_request=false&apikey=YOUR_KEY';
         LogDebug("build_hold_request_sender_for_pid > Hold Message prepared for sending: " .. hold_message);
         LogDebug("build_hold_request_sender_for_pid > Alma URL prepared for connection: " .. alma_url_for_message);
 
@@ -1193,7 +1193,7 @@ local transactionNumber_int = luanet.import_type("System.Convert").ToDouble(curr
 
 local user = GetUserName()
 
--- Get the user's matching pickup location and pickup location institution by using the sublibraries.txt crosswalk file		
+-- Get the user's matching pickup location and pickup location institution by using the sublibraries.txt crosswalk file
 local pickup_location_full = GetNVTGC()
 local sublibraries = assert(io.open(AddonInfo.Directory .. "\\sublibraries.txt", "r"));
 local pickup_location = "";
@@ -1224,7 +1224,7 @@ local found_pickup_location_full = false;
   	sublibraries:close();
 	if found_pickup_location_full == false then
     	pickup_location_library = "nothing";
-		ExecuteCommand("AddNote",{transactionNumber_int, "From Alma Borrowing Request Sender: The ILLiad NVTGC for the user on this TN was not found in the Addon's sublibraries.txt file.  Please update the sublibraries.txt file, reinstall the Addon, and try again."});	
+		ExecuteCommand("AddNote",{transactionNumber_int, "From Alma Borrowing Request Sender: The ILLiad NVTGC for the user on this TN was not found in the Addon's sublibraries.txt file.  Please update the sublibraries.txt file, reinstall the Addon, and try again."});
    		end
 	end
 
@@ -1261,7 +1261,7 @@ local ml = '<?xml version="1.0" encoding="ISO-8859-1"?><user_resource_sharing_re
 	if usernotes == "" then
 	ml = ml .. '<note>Request created from ILLiad TN: ' .. transactionNumber_int .. '</note>';
 	end
-	if usernotes ~= "" then 
+	if usernotes ~= "" then
 	ml = ml .. '<note>Request created from ILLiad TN: ' .. transactionNumber_int .. '. Note from Patron: ' .. usernotes .. '</note>';
 	end
 	if loan_title ~= nil then
@@ -1289,12 +1289,12 @@ local ml = '<?xml version="1.0" encoding="ISO-8859-1"?><user_resource_sharing_re
 	if loan_edition ~= nil then
 	ml = ml .. '<edition>' .. loan_edition .. '</edition>';
 	end
-	ml = ml .. '<call_number>Imported from ILLiad</call_number>';	
+	ml = ml .. '<call_number>Imported from ILLiad</call_number>';
 	if oclc_number ~= nil then
 	ml = ml .. '<oclc_number>' .. oclc_number .. '</oclc_number>';
 	end
 	ml = ml .. '</user_resource_sharing_request>';
-	
+
 LogDebug("build_request > Alma Message: " .. ml);
 
 -- Assemble URL for connecting to Users API
@@ -1308,7 +1308,7 @@ if check_allow_duplicate_requests_for_loans == true then
 	alma_url = Settings.AlmaBaseURL .. '/users/' .. user .. '/resource-sharing-requests?user_id_type=all_unique&override_blocks=true&allow_same_request=true&apikey=' .. Settings.AlmaUsersAPIKey;
 	alma_url_for_printing = Settings.AlmaBaseURL .. '/users/' .. user .. '/resource-sharing-requests?user_id_type=all_unique&override_blocks=true&allow_same_request=true&apikey=YOUR_KEY';
 end
-	
+
 		--LogDebug("Borrowing Message prepared for sending: " .. ml);
 		--LogDebug("Alma URL prepared for connection: " .. alma_url);
 		LogDebug("build_request > Creating web client.");
@@ -1317,7 +1317,7 @@ end
        	webClient.Headers:Add("Content-Type", "application/xml; charset=UTF-8");
 		webClient.Headers:Add("accept", "application/xml; charset=UTF-8");
 		LogDebug("Sending Borrowing Message to Alma API using URL: " .. alma_url_for_printing);
-			
+
 		local responseString = webClient:UploadString(alma_url, ml);
 		LogDebug("build_request > Alma API Server Response: " .. responseString);
 
@@ -1328,10 +1328,10 @@ end
 			ExecuteCommand("Route",{transactionNumber_int, Settings.ItemSuccessQueue});
 			ExecuteCommand("AddNote",{transactionNumber_int, "Alma API Response for Alma Borrowing Request Sender received successfully"});
 			--ExecuteCommand("AddNote",{transactionNumber_int, "Alma API Successful Response: " .. responseString});
-			SaveDataSource("Transaction");	
+			SaveDataSource("Transaction");
 			return true
 		end
-	
+
 	end
 	if Settings.EnableSendingBorrowingRequests == false then
 	LogDebug("build_request > The setting: EnableSendingBorrowingRequests is set to false. A Borrowing Request was not sent from the Addon.");
@@ -1386,7 +1386,7 @@ local second_split = "";
 					first_split,second_split = line:match("(.+),(.+)");
 					local process_type_phrase = first_split;
 					local process_type_routing_queue_name = second_split;
-					LogDebug("check_process_type_router > The process type [" .. the_process_type .. "] is on the process_type_router.txt file.  Routing TN to " .. process_type_routing_queue_name);				
+					LogDebug("check_process_type_router > The process type [" .. the_process_type .. "] is on the process_type_router.txt file.  Routing TN to " .. process_type_routing_queue_name);
 					ExecuteCommand("AddNote",{transactionNumber_int, "Message from check_process_type_router function: The process type [" .. the_process_type .. "] is on the process_type_router.txt file.  Routing TN to " .. process_type_routing_queue_name });
 					ExecuteCommand("Route",{transactionNumber_int, process_type_routing_queue_name});
 					return true;
@@ -1394,7 +1394,7 @@ local second_split = "";
 				if check_excluder_bypass then
 					LogDebug("check_process_type_router > IGNORING. The process type [" .. the_process_type .. "] is on the process_type_router.txt file, but a bypass note was found on the TN.");
 					return false;
-				end	
+				end
 			end
 
 		end
@@ -1419,7 +1419,7 @@ LogDebug("Creating Bibs web client to lookup holdings for MMSID: " .. MMSID);
 		webClient.Headers:Add("Accept", "application/xml; charset=UTF-8");
 		LogDebug("Sending MMSID to retrieve holdings from Bibs API.");
 		local responseString = webClient:DownloadString(bibs_url);
-				
+
 		if string.find(responseString, 'item link') ~= nil then
 		--LogDebug(responseString);
 		local process_type = responseString:match('<process_type(.-)</process_type>'):gsub('(.-)>', ''); -- look for process_type
@@ -1429,60 +1429,60 @@ LogDebug("Creating Bibs web client to lookup holdings for MMSID: " .. MMSID);
 					LogDebug("Item is currently on Loan through Resource Sharing. Leaving note on transaction: " .. tostring(transactionNumber_int));
 					ExecuteCommand("AddNote",{transactionNumber_int, "From ALMA BORROWING REQUEST SENDER: Item is currently on Loan through Resource Sharing"});
 				end
-				
+
 				if check_process_type_router(process_type) then
 					return true;
 				end
-			end		
+			end
 			if process_type == "" then
 				LogDebug("No process_type found. Continue on.");
 			end
-		end	
-end
-	
-	
--- Function to remove punctuation from a string local 
-function removePunctuation(str) 
-	return str:gsub("%p", "") 
-end 
-
--- Function to convert a string to lowercase 
-function toLowerCase(str) 
-	return str:lower() 
+		end
 end
 
--- Function to check if the cleaned strings are equal 
-function checkStringsEqual(s1, s2) 
+
+-- Function to remove punctuation from a string local
+function removePunctuation(str)
+	return str:gsub("%p", "")
+end
+
+-- Function to convert a string to lowercase
+function toLowerCase(str)
+	return str:lower()
+end
+
+-- Function to check if the cleaned strings are equal
+function checkStringsEqual(s1, s2)
 	return s1 == s2
 end
 
--- Function to parse XML and find the 'title' tags 
-function findTitleTags(xml) 
-	local titles = {} 
+-- Function to parse XML and find the 'title' tags
+function findTitleTags(xml)
+	local titles = {}
 	-- clear titles table in case there is anything left behind from a previous run
-	for i = #titles, 1, -1 do 
+	for i = #titles, 1, -1 do
 		table.remove(titles, i)
-	end	
-	
-	for title in xml:gmatch("<title>(.-)</title>") do 
-		table.insert(titles, title) 
-	end 
-	return titles 
+	end
+
+	for title in xml:gmatch("<title>(.-)</title>") do
+		table.insert(titles, title)
+	end
+	return titles
 end
 
--- Check if any title in the XML matches "Mia Mayhem and the cat burglar" 
-function checkTitleInXML(xml, targetTitle) 
-	local titles = findTitleTags(xml) 
-	local cleanedTargetTitle = toLowerCase(removePunctuation(targetTitle)) 
-	for _, title in ipairs(titles) do 
-		local cleanedTitle = toLowerCase(removePunctuation(title)) 
-		if checkStringsEqual(cleanedTitle, cleanedTargetTitle) then 
-			return title	
-		end 
-	end 
-	return false 
+-- Check if any title in the XML matches "Mia Mayhem and the cat burglar"
+function checkTitleInXML(xml, targetTitle)
+	local titles = findTitleTags(xml)
+	local cleanedTargetTitle = toLowerCase(removePunctuation(targetTitle))
+	for _, title in ipairs(titles) do
+		local cleanedTitle = toLowerCase(removePunctuation(title))
+		if checkStringsEqual(cleanedTitle, cleanedTargetTitle) then
+			return title
+		end
+	end
+	return false
 end
-	
+
 function check_user_loans(MMSID_value)
 LogDebug("Initializing function check_user_loans");
 local currentTN = GetFieldValue("Transaction", "TransactionNumber");
@@ -1504,7 +1504,7 @@ local user = GetUserName()
 		LogDebug("check_user_loans > Retrieving User Requests using Alma Users API.");
 		local responseString = webClient:DownloadString(user_loans_url);
 		--LogDebug(responseString);
-		
+
 		LogDebug("check_user_loans > Attempting TN title match on current loans");
 		local targetTitle = GetFieldValue("Transaction", "LoanTitle");
 		local result = checkTitleInXML(responseString, targetTitle);
@@ -1517,26 +1517,26 @@ local user = GetUserName()
 			end
 			if Settings.ItemFailQueue == "" and Settings.ItemFailHoldRequestQueue ~= "" then
 				ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailHoldRequestQueue});
-			end		
+			end
 			return true
 		end
 
 		if result == false then
 			LogDebug("check_user_loans > There was no matching title found in the user's loans");
 		end
-		
-		
+
+
 		if string.find(responseString, MMSID) then
 			local Requested_MMSID = responseString:match('<mms_id>' .. MMSID .. '</mms_id>');
-		
+
 			if Requested_MMSID ~= nil then
 			LogDebug("check_user_loans > The user has a duplicate request already on Loan. Stopping Alma Borrowing Request Sender Addon.");
-			
+
 			local currentTN = GetFieldValue("Transaction", "TransactionNumber");
 			local transactionNumber_int = luanet.import_type("System.Convert").ToDouble(currentTN);
-			
+
 			ExecuteCommand("AddNote",{transactionNumber_int, "The user has a duplicate request already on Loan. Stopping Alma Borrowing Request Sender Addon."});
-		
+
 				if Settings.ItemFailHoldRequestQueue ~= "" then
 					ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailHoldRequestQueue});
 					check_user_has_current_loan = true;
@@ -1546,15 +1546,15 @@ local user = GetUserName()
 					ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailQueue});
 					check_user_has_current_loan = true;
 					return true;
-				end		
-		
+				end
+
 			end
 		end
 		if not string.find(responseString, MMSID) then
 			LogDebug("check_user_loans > The user does not have a duplicate request already on Loan. Continue on.");
 			return false;
 		end
-end	
+end
 
 function check_user_holds(MMSID_value)
 LogDebug("Initializing function check_user_holds");
@@ -1591,25 +1591,25 @@ local user = GetUserName()
 			end
 			if Settings.ItemFailHoldRequestQueue == "" and Settings.ItemFailQueue ~= "" then
 				ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailQueue});
-			end		
+			end
 			return true
 		end
 
 		if result == false then
 			LogDebug("check_user_holds > There was no matching title found in the user's holds");
 		end
-		
+
 		if string.find(responseString, MMSID) then
 			local Requested_MMSID = responseString:match('<mms_id>' .. MMSID .. '</mms_id>');
-		
+
 			if Requested_MMSID ~= nil then
 			LogDebug("check_user_holds > The user has a duplicate request already on Hold or In Process. Stopping Alma Borrowing Request Sender Addon.");
-			
+
 			local currentTN = GetFieldValue("Transaction", "TransactionNumber");
 			local transactionNumber_int = luanet.import_type("System.Convert").ToDouble(currentTN);
-			
+
 			ExecuteCommand("AddNote",{transactionNumber_int, "The user has a duplicate request already on hold or in process. Stopping Alma Borrowing Request Sender Addon."});
-		
+
 				if Settings.ItemFailHoldRequestQueue ~= "" then
 					ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailHoldRequestQueue});
 					check_user_has_current_hold = true;
@@ -1619,15 +1619,15 @@ local user = GetUserName()
 					ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailQueue});
 					check_user_has_current_hold = true;
 					return true;
-				end		
-		
+				end
+
 			end
 		end
 		if not string.find(responseString, MMSID) then
 			LogDebug("check_user_holds > The user does not have a duplicate request already on hold or in process. Continue on.");
 			return false;
 		end
-end	
+end
 
 function build_hold_request_sender(MMSID)
 LogDebug("Initializing function build_hold_request_sender");
@@ -1638,7 +1638,7 @@ local transactionNumber_int = luanet.import_type("System.Convert").ToDouble(curr
 local ILLiad_Request_Type = GetFieldValue("Transaction", "RequestType");
 
 if Settings.EnableSendingHoldRequests == true then
--- Get the user's matching pickup location and pickup location institution by using the sublibraries.txt crosswalk file	
+-- Get the user's matching pickup location and pickup location institution by using the sublibraries.txt crosswalk file
 local pickup_location_full = GetNVTGC()
 local sublibraries = assert(io.open(AddonInfo.Directory .. "\\sublibraries.txt", "r"));
 local pickup_location_type = "";
@@ -1672,7 +1672,7 @@ local found_pickup_location_full = false;
 	pickup_location_library = "nothing";
 	ExecuteCommand("AddNote",{transactionNumber_int, "From Alma Borrowing Request Sender: The ILLiad NVTGC for the user on this TN was not found in the Addon's sublibraries.txt file.  Please update the sublibraries.txt file, reinstall the Addon, and try again."});
 	end
-	
+
 -- Assemble XML hold message to send to API
 
 local note_for_alma = "From ILLiad TN: " .. transactionNumber_int .. " for RequestType: " .. ILLiad_Request_Type;
@@ -1686,17 +1686,17 @@ end
 
 -- Assemble URL for connecting to Users API
 local alma_url = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=false&apikey=' .. Settings.AlmaUsersAPIKey;
-local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=false&apikey=YOUR_KEY'; 
+local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=false&apikey=YOUR_KEY';
 
 if check_allow_duplicate_requests_for_holds == true then
 local alma_url = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=true&apikey=' .. Settings.AlmaUsersAPIKey;
-local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=true&apikey=YOUR_KEY'; 
+local alma_url_for_message = Settings.AlmaBaseURL .. '/users/' .. user .. '/requests?user_id_type=all_unique&mms_id=' .. MMSID .. '&allow_same_request=true&apikey=YOUR_KEY';
 end
 
 if Settings.UltimateDebug then
 	ExecuteCommand("AddNote",{transactionNumber_int, "UltimateDebug > Alma API URL for Hold Message: " .. alma_url_for_message});
 end
-	
+
 		LogDebug("Hold Message prepared for sending: " .. hold_message);
 		LogDebug("Alma URL prepared for connection: " .. alma_url_for_message);
 		LogDebug("Creating web client for Alma HOLD message.");
@@ -1705,7 +1705,7 @@ end
        	webClient.Headers:Add("Content-Type", "application/xml; charset=UTF-8");
 		webClient.Headers:Add("accept", "application/xml; charset=UTF-8");
 		LogDebug("Sending Hold Message to Alma Users API.");
-				
+
 		local responseString = webClient:UploadString(alma_url, hold_message);
 
 		if string.find(responseString, "<user_request>") then
@@ -1713,10 +1713,10 @@ end
 			ExecuteCommand("Route",{transactionNumber_int, Settings.ItemSuccessHoldRequestQueue});
 			ExecuteCommand("AddNote",{transactionNumber_int, "Alma API Response for HOLD received successfully"});
 			--ExecuteCommand("AddNote",{transactionNumber_int, "Alma API Successful Response: " .. responseString});
-			SaveDataSource("Transaction");	
+			SaveDataSource("Transaction");
 			return true;
 		end
-	end 	
+	end
 end -- end function
 
 function analyze_ava_tag(responseString)
@@ -1728,14 +1728,14 @@ LogDebug("Initializing function analyze_ava_tag");
 	local currentTN_int = GetFieldValue("Transaction", "TransactionNumber");
 	local transactionNumber_int = luanet.import_type("System.Convert").ToDouble(currentTN_int);
 
-		if string.find(responseString, '<datafield ind1=" " ind2=" " tag="AVA">') ~= nil then	
+		if string.find(responseString, '<datafield ind1=" " ind2=" " tag="AVA">') ~= nil then
 		local mmsid_list = "";
 		local is_item_available = false;
 			for ava_blocks in string.gmatch(responseString, '<datafield ind1=" " ind2=" " tag="AVA">(.-)</datafield>') do -- for every AVE tag block, do the following
 				if string.find(ava_blocks, '<subfield code="0">') ~= nil then  --if the block has an MMSID then
 					-------------DETERMINING MMSID-------------
 					MMSID = ava_blocks:match('<subfield code="0">(.-)<'):gsub('(.-)>', ''); -- look for MMSID
-					LogDebug("analyze_ava_tag > MMSID: " .. MMSID);		
+					LogDebug("analyze_ava_tag > MMSID: " .. MMSID);
 					local mmsid_list = MMSID .. "," .. mmsid_list;
 					-------------CHECKING USER'S CURRENT LOANS-------------
 					if check_allow_duplicate_requests_for_holds == true then
@@ -1744,12 +1744,12 @@ LogDebug("Initializing function analyze_ava_tag");
 						if check_user_loans(MMSID) then
 							LogDebug("analyze_ava_tag > the check_user_loans function returned a duplicate active loan.");
 							return false;
-						end		
+						end
 						-------------CHECKING USER'S CURRENT HOLDS-------------
 						if check_user_holds(MMSID) then
 							LogDebug("analyze_ava_tag > the check_user_holds function returned a duplicate active hold.");
 							return false;
-						end	
+						end
 					end
 					-------------DETERMINING AVAILABILITY-------------
 					local availability_message = ava_blocks:match('<subfield code="e">(.-)<'):gsub('(.-)>', ''); -- look for availability in subfield e
@@ -1759,10 +1759,10 @@ LogDebug("Initializing function analyze_ava_tag");
 						is_item_available = false;
 						LogDebug("analyze_ava_tag > The MMSID: " .. MMSID .. " is showing as " .. availability_message);
 						LogDebug("analyze_ava_tag > Preparing to connect to Bibs API to determine if there is a process_type (e.g., MISSING)");
-						if check_item_process_type(MMSID) then		
+						if check_item_process_type(MMSID) then
 							return false;
 						end
-					
+
 					end
 					if availability_message == "Available" or availability_message == "available" then
 						LogDebug("analyze_ava_tag > The MMSID: " .. MMSID .. " is showing as " .. availability_message);
@@ -1771,7 +1771,7 @@ LogDebug("Initializing function analyze_ava_tag");
 					-------------DETERMINING LOCATION-------------
 					local shelving_location = "";
 					if string.find(ava_blocks, '<subfield code="c">') ~= nil then -- if the block has a location (in subfield m) then get location, else skip location retrieval
-						shelving_location = ava_blocks:match('<subfield code="c">(.-)<'):gsub('(.-)>', '');			
+						shelving_location = ava_blocks:match('<subfield code="c">(.-)<'):gsub('(.-)>', '');
 						LogDebug("analyze_ava_tag > Location: " .. shelving_location);
 						local check_excluder_return = check_excluder(shelving_location)
 						if check_excluder_return then
@@ -1789,17 +1789,17 @@ LogDebug("Initializing function analyze_ava_tag");
 						end
 						if not check_excluder_return then
 							is_location_permitted_for_use = true;
-							LogDebug("analyze_ava_tag > This location permitted for Holds and Borrowing: [" .. shelving_location .. "]");							
+							LogDebug("analyze_ava_tag > This location permitted for Holds and Borrowing: [" .. shelving_location .. "]");
 							if is_item_available then
 								use_record = true;
 							end
-						end			
+						end
 					end
 
 					if string.find(ava_blocks, '<subfield code="c">') == nil then  -- if it cannot find subfield c, leave a note
 						LogDebug("analyze_ava_tag > From Alma SRU > Cannot Determine Location.  The <subfield code='c'> is blank in the AVE tag from the SRU return.");
 						is_location_permitted_for_use = true;
-					end	
+					end
 
 					if is_item_available and is_location_permitted_for_use then
 						is_record_found = true;
@@ -1807,7 +1807,7 @@ LogDebug("Initializing function analyze_ava_tag");
 						if build_hold_request_sender(MMSID) then
 							return true;
 						end
-					end				
+					end
 				end --if the block has an MMSID then
 			end -- for loop
 			if use_record == false then
@@ -1833,11 +1833,11 @@ LogDebug("Initializing function analyze_ava_tag");
 						if Settings.ItemFailHoldRequestQueue == "" and Settings.ItemFailQueue ~= "" then
 							ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailQueue});
 							return false;
-						end		
+						end
 					end
-				end				
+				end
 			end
-		end -- if AVA tag		
+		end -- if AVA tag
 		if string.find(responseString, '<datafield ind1=" " ind2=" " tag="AVA">') == nil then
 		LogDebug("The analyze_ava_tag function did not find an AVA tag within the SRU Lookup");
 		return false;
@@ -1853,7 +1853,7 @@ LogDebug("Initializing function analyze_ave_tag");
 	local currentTN_int = GetFieldValue("Transaction", "TransactionNumber");
 	local transactionNumber_int = luanet.import_type("System.Convert").ToDouble(currentTN_int);
 
-	if string.find(responseString, '<datafield ind1=" " ind2=" " tag="AVE">') ~= nil then	
+	if string.find(responseString, '<datafield ind1=" " ind2=" " tag="AVE">') ~= nil then
 	local mmsid_list = "";
 			for ave_blocks in string.gmatch(responseString, '<datafield ind1=" " ind2=" " tag="AVE">(.-)</datafield>') do -- for every AVE tag block that has a record with an 856, do the following
 			if Settings.UltimateDebug then
@@ -1861,7 +1861,7 @@ LogDebug("Initializing function analyze_ave_tag");
 			end
 				if string.find(ave_blocks, '<subfield code="0">') ~= nil then  --if the block has an MMSID then
 					MMSID = ave_blocks:match('<subfield code="0">(.-)<'):gsub('(.-)>', ''); -- look for MMSID
-					LogDebug("analyze_ave_tag > MMSID: " .. MMSID);		
+					LogDebug("analyze_ave_tag > MMSID: " .. MMSID);
 					local mmsid_list = MMSID .. "," .. mmsid_list;
 					-------------DETERMINING AVAILABILITY-------------
 					local availability_message = ave_blocks:match('<subfield code="e">(.-)<'):gsub('(.-)>', ''); -- look for availability in subfield e
@@ -1878,7 +1878,7 @@ LogDebug("Initializing function analyze_ave_tag");
 					-------------DETERMINING LOCATION-------------
 					local shelving_location = "";
 					if string.find(ave_blocks, '<subfield code="m">') ~= nil then -- if the block has a location (in subfield m) then get location, else skip location retrieval
-						shelving_location = ave_blocks:match('<subfield code="m">(.-)<'):gsub('(.-)>', '');			
+						shelving_location = ave_blocks:match('<subfield code="m">(.-)<'):gsub('(.-)>', '');
 						LogDebug("analyze_ave_tag > Location: " .. shelving_location);
 						local check_excluder_return = check_excluder(shelving_location)
 						if check_excluder_return then
@@ -1898,26 +1898,26 @@ LogDebug("Initializing function analyze_ave_tag");
 						is_location_permitted_for_use = true;
 						LogDebug("analyze_ave_tag > This location permitted for Holds and Borrowing: [" .. shelving_location .. "]");
 							if is_item_available then
-								use_record = true;	
+								use_record = true;
 							end
-						end			
+						end
 					end
 					if string.find(ave_blocks, '<subfield code="m">') == nil then  -- if it cannot find subfield m, leave a note
 						LogDebug("analyze_ave_tag > From Alma SRU > Cannot Determine Location.  The <subfield code='m'> is blank in the AVE tag from the SRU return.");
 						is_location_permitted_for_use = true;
-					end	
-									
+					end
+
 					if is_item_available and is_location_permitted_for_use then
 							is_record_found = true;
 							LogDebug("analyze_ave_tag > Attempting to set ILLiad Field: " .. Settings.ILLiadFieldforElectronicItemURL .. " with MMSID: " .. MMSID);
 							local primo_permalink = Settings.PrimoPermalinkPrefix .. MMSID;
 							ExecuteCommand("AddNote",{transactionNumber_int, "Alma Borrowing Request Sender: Local Electronic item availablity at: " .. primo_permalink});
 							LogDebug("analyze_ave_tag > Local Electronic item availablity at: " .. primo_permalink);
-							SetFieldValue("Transaction", Settings.ILLiadFieldforElectronicItemURL, primo_permalink);	
+							SetFieldValue("Transaction", Settings.ILLiadFieldforElectronicItemURL, primo_permalink);
 							SaveDataSource("Transaction");
-							ExecuteCommand("Route",{transactionNumber_int, Settings.ElectronicItemSuccessQueue});		
+							ExecuteCommand("Route",{transactionNumber_int, Settings.ElectronicItemSuccessQueue});
 							return true;
-					end		
+					end
 				end --if the block has an MMSID then
 			end -- for loop
 			if use_record == false then
@@ -1943,10 +1943,10 @@ LogDebug("Initializing function analyze_ave_tag");
 						if Settings.ItemFailHoldRequestQueue == "" and Settings.ItemFailQueue ~= "" then
 							ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailQueue});
 							return false;
-						end		
+						end
 					end
 				end
-			end	
+			end
 	end -- if AVE tag
 		if string.find(responseString, '<datafield ind1=" " ind2=" " tag="AVE">') == nil then
 		LogDebug("The analyze_ave_tag function did not find an AVE tag within the SRU Lookup");
@@ -2013,7 +2013,7 @@ if oclc_number ~= "" then
 	used_oclc_number = true;
 end
 
-if isbn ~= "" then 
+if isbn ~= "" then
 	sru_url = Settings.FullAlmaURL .. "/view/sru/" .. Settings.AlmaInstitutionCode .. "?version=1.2&operation=searchRetrieve&recordSchema=marcxml&query=alma.isbn=" .. isbn .. "&maximumRecords=50";
 	used_isbn = true;
 	used_oclc_number = false;
@@ -2036,11 +2036,11 @@ LogDebug(sru_url);
 		LogDebug("build_hold_request > Sending ISBN to Retrieve MMSID.");
 		responseString = webClient:DownloadString(sru_url);
 		--LogDebug(responseString);
-		
+
 		records_found = responseString:match('numberOfRecords>(.-)<'):gsub('(.-)>', '');
 		--LogDebug(records_found);
 	end
-	
+
 	if used_oclc_number then
 		LogDebug("build_hold_request > Creating SRU web client to lookup OCLC Number: " .. oclc_number);
 		local webClient = Types["WebClient"]();
@@ -2049,24 +2049,24 @@ LogDebug(sru_url);
 		webClient.Headers:Add("Accept", "application/xml; charset=UTF-8");
 		if use_password then
 			webClient.Headers:Add("Authorization", "Basic " .. base64mix);
-		end		
+		end
 		LogDebug("build_hold_request > Sending OCLC Number to Retrieve MMSID.");
 		responseString = webClient:DownloadString(sru_url);
-		--LogDebug(responseString);	
+		--LogDebug(responseString);
 		records_found = responseString:match('numberOfRecords>(.-)<'):gsub('(.-)>', '');
 		--LogDebug(records_found);
 	end
-		
+
 	if records_found ~= "0" then
-		
+
 		if used_isbn then
 			LogDebug("build_hold_request > This number of records were found for ISBN " .. isbn .. ": " .. records_found);
 		end
 		if used_oclc_number then
 			LogDebug("build_hold_request > This number of records were found for OCLC Number " .. oclc_number .. ": " .. records_found);
 		end
-		if Settings.EnableSendingHoldRequests == true then		
-			if Settings.PreferElectronicOverPrintForHoldRequests == true then	
+		if Settings.EnableSendingHoldRequests == true then
+			if Settings.PreferElectronicOverPrintForHoldRequests == true then
 				local ava_lookup_fail = false;
 				local ave_lookup_fail = false;
 				local check_print_override = check_print_override()
@@ -2096,7 +2096,7 @@ LogDebug(sru_url);
 							if check_user_has_current_loan == false then
 								if check_user_has_current_hold == false then
 									LogDebug("build_hold_request E over P > The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Attempting to send Borrowing request.");
-									ExecuteCommand("AddNote",{transactionNumber_int,"The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Attempting to send Borrowing request. Attempting to place borrowing request."});									
+									ExecuteCommand("AddNote",{transactionNumber_int,"The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Attempting to send Borrowing request. Attempting to place borrowing request."});
 									build_request()
 								end
 							end
@@ -2117,7 +2117,7 @@ LogDebug(sru_url);
 										build_request()
 									end
 								end
-							end								
+							end
 							if check_user_has_current_loan == true then
 								if check_user_has_current_hold == true then
 									if check_allow_duplicate_requests_for_loans == true then
@@ -2128,7 +2128,7 @@ LogDebug(sru_url);
 								end
 							end
 						end
-						
+
 						if Settings.EnableSendingBorrowingRequests == false then
 							if check_user_has_current_loan == false then
 								if check_user_has_current_hold == false then
@@ -2154,7 +2154,7 @@ LogDebug(sru_url);
 										ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailHoldRequestQueue});
 									end
 								end
-							end								
+							end
 							if check_user_has_current_loan == true then
 								if check_user_has_current_hold == true then
 									if check_allow_duplicate_requests_for_loans == true then
@@ -2164,14 +2164,14 @@ LogDebug(sru_url);
 									end
 								end
 							end
-						end						
-									
+						end
+
 					end
 				end
-				
+
 			end
-			
-			if Settings.PreferElectronicOverPrintForHoldRequests == false then	
+
+			if Settings.PreferElectronicOverPrintForHoldRequests == false then
 				local ava_lookup_fail = false;
 				local ave_lookup_fail = false;
 				local check_electronic_override = check_electronic_override()
@@ -2205,7 +2205,7 @@ LogDebug(sru_url);
 							if check_user_has_current_loan == false then
 								if check_user_has_current_hold == false then
 									LogDebug("build_hold_request P over E > The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Attempting to send Borrowing request.");
-									ExecuteCommand("AddNote",{transactionNumber_int,"The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Attempting to place borrowing request."});							
+									ExecuteCommand("AddNote",{transactionNumber_int,"The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Attempting to place borrowing request."});
 									build_request()
 								end
 							end
@@ -2226,7 +2226,7 @@ LogDebug(sru_url);
 										build_request()
 									end
 								end
-							end								
+							end
 							if check_user_has_current_loan == true then
 								if check_user_has_current_hold == true then
 									if check_allow_duplicate_requests_for_loans == true then
@@ -2237,13 +2237,13 @@ LogDebug(sru_url);
 								end
 							end
 						end
-						
-						
+
+
 						if Settings.EnableSendingBorrowingRequests == false then
 							if check_user_has_current_loan == false then
 								if check_user_has_current_hold == false then
 									LogDebug("build_hold_request P over E > The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Placing borrowing requests is not enabled. Routing to: " .. Settings.ItemFailHoldRequestQueue);
-									ExecuteCommand("AddNote",{transactionNumber_int,"build_hold_request P over E > The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Placing borrowing requests is not enabled. Routing to: " .. Settings.ItemFailHoldRequestQueue});									
+									ExecuteCommand("AddNote",{transactionNumber_int,"build_hold_request P over E > The AVE lookup and AVA lookup did not return any available items to create a Hold request. The user does not have an active hold or loan on the item. Placing borrowing requests is not enabled. Routing to: " .. Settings.ItemFailHoldRequestQueue});
 									ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailHoldRequestQueue});
 								end
 							end
@@ -2264,7 +2264,7 @@ LogDebug(sru_url);
 										ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailHoldRequestQueue});
 									end
 								end
-							end								
+							end
 							if check_user_has_current_loan == true then
 								if check_user_has_current_hold == true then
 									if check_allow_duplicate_requests_for_loans == true then
@@ -2274,13 +2274,13 @@ LogDebug(sru_url);
 									end
 								end
 							end
-						end						
-					
+						end
+
 					end
 				end
 			end
 		end
-		
+
 		if Settings.EnableSendingHoldRequests == false then
 			LogDebug("The setting: EnableSendingHoldRequests is set to false. A Hold Request was not sent from the Addon.");
 					if Settings.EnableSendingBorrowingRequests == true then
@@ -2307,7 +2307,7 @@ LogDebug(sru_url);
 									build_request()
 								end
 							end
-						end								
+						end
 						if check_user_has_current_loan == true then
 							if check_user_has_current_hold == true then
 								if check_allow_duplicate_requests_for_loans == true then
@@ -2322,7 +2322,7 @@ LogDebug(sru_url);
 			LogDebug("The settings: EnableSendingHoldRequests and EnableSendingBorrowingRequests are set to false. One of these settings must be set to true for the Addon to function.");
 			end
 		end
-	end -- if records found is not zero		
+	end -- if records found is not zero
 
 	if records_found == "0" then
 	LogDebug("build_hold_request > There were zero results found in SRU Lookup. Determining if Borrowing is allowed.");
@@ -2330,7 +2330,7 @@ LogDebug(sru_url);
 			if Settings.EnableSendingBorrowingRequests == false then
 				LogDebug("build_hold_request zero records & No Borrowing Allowed > There are 0 local holdings and EnableSendingBorrowingRequests is set to false. Routing TN to: " .. Settings.ItemFailHoldRequestQueue);
 				ExecuteCommand("AddNote",{transactionNumber_int,"There are 0 local holdings and EnableSendingBorrowingRequests is set to false. Routing TN to: " .. Settings.ItemFailHoldRequestQueue});
-				ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailHoldRequestQueue});	
+				ExecuteCommand("Route",{transactionNumber_int, Settings.ItemFailHoldRequestQueue});
 				return true
 			end
 			if Settings.EnableSendingBorrowingRequests == true then
@@ -2341,14 +2341,14 @@ LogDebug(sru_url);
 				if check_duplicate_hold_title ~= false then
 					failed_duplicate_hold_check = true;
 				end
-				
+
 				LogDebug("build_hold_request zero records > Performing user duplicate loan check");
 				local failed_duplicate_loan_check = false;
 				local check_duplicate_loan_title = check_user_loans("empty_loan_mmsid");
 				if check_duplicate_loan_title ~= false then
 					failed_duplicate_loan_check = true;
 				end
-						
+
 				if failed_duplicate_hold_check == false then
 					if failed_duplicate_loan_check == false then
 						LogDebug("build_hold_request zero records > There are 0 local holdings. The user passed the duplicate holds and duplicate loans check. Attempting to send Borrowing request.");
@@ -2381,10 +2381,10 @@ LogDebug(sru_url);
 							build_request()
 						end
 					end
-				end				
-			end			
+				end
+			end
 		end
-		
+
 		if Settings.EnableSendingHoldRequests == false then
 			LogDebug("The setting: EnableSendingHoldRequests is set to false. A Hold Request was not sent from the Addon.");
 			if Settings.EnableSendingBorrowingRequests == true then
@@ -2394,14 +2394,14 @@ LogDebug(sru_url);
 					if check_duplicate_hold_title ~= false then
 						failed_duplicate_hold_check = true;
 					end
-				
+
 				LogDebug("build_hold_request zero records No Holds Only Borrowing > Performing user duplicate loan check");
 				local failed_duplicate_loan_check = false;
 					local check_duplicate_loan_title = check_user_loans("empty_loan_mmsid");
 					if check_duplicate_loan_title ~= false then
 						failed_duplicate_loan_check = true;
 					end
-						
+
 				if failed_duplicate_hold_check == false then
 					if failed_duplicate_loan_check == false then
 						LogDebug("build_hold_request zero records No Holds Only Borrowing > There are 0 local holdings. The use does not have an active hold or loan on the item. Attempting to send Borrowing request.");
@@ -2434,8 +2434,8 @@ LogDebug(sru_url);
 							build_request()
 						end
 					end
-				end				
-			end	
+				end
+			end
 			if Settings.EnableSendingBorrowingRequests == false then
 			LogDebug("The settings: EnableSendingHoldRequests and EnableSendingBorrowingRequests are set to false. One of these settings must be set to true for the Addon to function.");
 			return true
