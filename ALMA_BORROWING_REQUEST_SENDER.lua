@@ -1083,7 +1083,7 @@ end
 
 function GetNVTGC()
 	local connection = CreateManagedDatabaseConnection();
-	connection.QueryString = "SELECT NVTGC FROM Users WHERE Username = '" .. GetFieldValue("Transaction", "Username") .. "'";
+	connection.QueryString = "SELECT ItemInfo4 FROM Users WHERE Username = '" .. GetFieldValue("Transaction", "Username") .. "'";
 	connection:Connect();
 	local UserID = connection:ExecuteScalar();
 	connection:Disconnect();
